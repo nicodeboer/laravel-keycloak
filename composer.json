@@ -1,0 +1,67 @@
+{
+    "name": "nicodeboer/laravel-keycloak",
+    "description": "Complete Keycloak integration for Laravel: OIDC web login with PKCE, stateless JWT API guard, roles & scopes, token exchange, user provisioning, multi-tenancy via Keycloak Organizations and an Admin API client.",
+    "keywords": [
+        "laravel",
+        "keycloak",
+        "oidc",
+        "oauth2",
+        "jwt",
+        "sso",
+        "multi-tenant",
+        "organizations"
+    ],
+    "type": "library",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Nico de Boer",
+            "homepage": "https://github.com/nicodeboer"
+        }
+    ],
+    "require": {
+        "php": "^8.3",
+        "firebase/php-jwt": "^6.10 || ^7.0",
+        "guzzlehttp/guzzle": "^7.8",
+        "illuminate/auth": "^12.0 || ^13.0",
+        "illuminate/cache": "^12.0 || ^13.0",
+        "illuminate/console": "^12.0 || ^13.0",
+        "illuminate/contracts": "^12.0 || ^13.0",
+        "illuminate/http": "^12.0 || ^13.0",
+        "illuminate/routing": "^12.0 || ^13.0",
+        "illuminate/session": "^12.0 || ^13.0",
+        "illuminate/support": "^12.0 || ^13.0"
+    },
+    "require-dev": {
+        "orchestra/testbench": "^10.0 || ^11.0",
+        "phpunit/phpunit": "^11.5 || ^12.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "NicoDeBoer\\Keycloak\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "NicoDeBoer\\Keycloak\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "NicoDeBoer\\Keycloak\\KeycloakServiceProvider"
+            ],
+            "aliases": {
+                "Keycloak": "NicoDeBoer\\Keycloak\\Facades\\Keycloak"
+            }
+        }
+    },
+    "scripts": {
+        "test": "phpunit"
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
