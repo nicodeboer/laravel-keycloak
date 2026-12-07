@@ -1,6 +1,8 @@
 # Laravel Keycloak
 
 [![Tests](https://github.com/nicodeboer/laravel-keycloak/actions/workflows/tests.yml/badge.svg)](https://github.com/nicodeboer/laravel-keycloak/actions/workflows/tests.yml)
+[![Latest Version](https://img.shields.io/packagist/v/nicodeboer/laravel-keycloak.svg)](https://packagist.org/packages/nicodeboer/laravel-keycloak)
+[![Total Downloads](https://img.shields.io/packagist/dt/nicodeboer/laravel-keycloak.svg)](https://packagist.org/packages/nicodeboer/laravel-keycloak)
 ![PHP](https://img.shields.io/badge/php-8.3%2B-777bb4)
 ![Laravel](https://img.shields.io/badge/laravel-12%20%7C%2013-ff2d20)
 ![License](https://img.shields.io/badge/license-MIT-green)
