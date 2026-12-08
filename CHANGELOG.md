@@ -6,6 +6,9 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Documentation
+- Admin API on Keycloak 26.8.2+: service-account clients need the `kc-admin-api` client scope
+
 ### Added
 - Demo app (Workbench) with Docker Keycloak 26 realm, test users and organizations; verified end-to-end against Keycloak 26.4
 

@@ -102,6 +102,9 @@ Use a separate client (recommended) or the app client:
    `view-users`, `manage-users`, and for organizations `manage-realm` (or
    `manage-organizations` where available). Grant the minimum you need.
 3. `.env`: `KEYCLOAK_ADMIN_CLIENT_ID` / `KEYCLOAK_ADMIN_CLIENT_SECRET`.
+4. **Keycloak 26.8.2 and later:** the Admin REST API only accepts tokens issued for it. Add
+   the built-in client scope `kc-admin-api` to this client as a *Default* client scope
+   (*Client scopes* tab → *Add client scope*), otherwise every Admin API call returns 401.
 
 ### 3.7 Token exchange (optional, Keycloak 26.2+)
 
