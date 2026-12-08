@@ -1,0 +1,19 @@
+# Local Keycloak for the demo app (see docs/demo.md).
+#   docker compose up -d
+# Admin console: http://localhost:8080/admin  (admin / admin)
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.4
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      # Issuer = what the browser and Laravel use, also for calls from inside Docker.
+      KC_HOSTNAME: http://localhost:8080
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./docker/keycloak:/opt/keycloak/data/import:ro
+    extra_hosts:
+      # Lets Keycloak reach the demo app on the host for back-channel logout (Linux).
+      - "host.docker.internal:host-gateway"

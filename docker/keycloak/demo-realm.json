@@ -1,0 +1,81 @@
+{
+  "realm": "demo",
+  "displayName": "Laravel Keycloak demo",
+  "enabled": true,
+  "organizationsEnabled": true,
+  "loginWithEmailAllowed": true,
+  "registrationAllowed": false,
+  "resetPasswordAllowed": false,
+  "accessTokenLifespan": 300,
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 36000,
+  "roles": {
+    "realm": [
+      { "name": "admin", "description": "Demo administrator" },
+      { "name": "user", "description": "Demo user" }
+    ],
+    "client": {
+      "laravel-demo": [
+        { "name": "editor", "description": "May edit content in the demo app" }
+      ]
+    }
+  },
+  "clients": [
+    {
+      "clientId": "laravel-demo",
+      "name": "Laravel Keycloak demo",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "demo-secret",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": true,
+      "frontchannelLogout": false,
+      "rootUrl": "http://localhost:8000",
+      "baseUrl": "/",
+      "redirectUris": ["http://localhost:8000/*"],
+      "webOrigins": ["http://localhost:8000"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:8000/*",
+        "backchannel.logout.url": "http://host.docker.internal:8000/auth/keycloak/backchannel-logout",
+        "backchannel.logout.session.required": "true",
+        "backchannel.logout.revoke.offline.tokens": "false",
+        "standard.token.exchange.enabled": "true"
+      }
+    }
+  ],
+  "users": [
+    {
+      "username": "alice",
+      "email": "alice@acme.test",
+      "firstName": "Alice",
+      "lastName": "Admin",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [{ "type": "password", "value": "alice", "temporary": false }],
+      "realmRoles": ["admin", "user"],
+      "clientRoles": { "laravel-demo": ["editor"] }
+    },
+    {
+      "username": "bob",
+      "email": "bob@acme.test",
+      "firstName": "Bob",
+      "lastName": "User",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [{ "type": "password", "value": "bob", "temporary": false }],
+      "realmRoles": ["user"]
+    },
+    {
+      "username": "service-account-laravel-demo",
+      "enabled": true,
+      "serviceAccountClientId": "laravel-demo",
+      "clientRoles": {
+        "realm-management": ["view-users", "query-users", "manage-users", "view-clients", "manage-clients", "view-realm", "manage-realm"]
+      }
+    }
+  ]
+}

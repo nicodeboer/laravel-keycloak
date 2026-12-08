@@ -1,0 +1,49 @@
+# Demo application for laravel-keycloak (see docs/demo.md).
+#   composer serve   → http://localhost:8000
+laravel: '@testbench'
+
+providers:
+  - NicoDeBoer\Keycloak\KeycloakServiceProvider
+  - Workbench\App\Providers\WorkbenchServiceProvider
+
+migrations:
+  - workbench/database/migrations
+
+env:
+  APP_NAME: "Laravel Keycloak demo"
+  APP_ENV: local
+  APP_DEBUG: true
+  APP_URL: http://localhost:8000
+  APP_KEY: "base64:ZGVtby1vbmx5LWtleS1uZXZlci11c2UtaW4tcHJvZCE="
+  DB_CONNECTION: sqlite
+  SESSION_DRIVER: file
+  CACHE_STORE: file
+  KEYCLOAK_BASE_URL: http://localhost:8080
+  KEYCLOAK_REALM: demo
+  KEYCLOAK_CLIENT_ID: laravel-demo
+  KEYCLOAK_CLIENT_SECRET: demo-secret
+  KEYCLOAK_TENANCY: true
+
+workbench:
+  start: '/'
+  install: false
+  health: false
+  build:
+    - create-sqlite-db
+    - migrate:refresh
+  discovers:
+    web: false
+    api: false
+    commands: false
+    views: false
+  sync:
+    - from: storage
+      to: workbench/storage
+      reverse: true
+
+purge:
+  files:
+    - .env
+  directories:
+    - public/build
+    - public/vendor/*

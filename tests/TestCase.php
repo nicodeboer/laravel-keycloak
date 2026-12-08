@@ -24,7 +24,11 @@ abstract class TestCase extends Orchestra
 
     protected function defineEnvironment($app): void
     {
+        // Independent of the demo app settings in testbench.yaml.
+        $app['config']->set('app.url', 'http://localhost');
         $app['config']->set('keycloak.base_url', 'https://kc.test');
+        $app['config']->set('keycloak.internal_base_url', null);
+        $app['config']->set('keycloak.web.scopes', ['openid', 'profile', 'email']);
         $app['config']->set('keycloak.realm', 'demo');
         $app['config']->set('keycloak.client_id', 'app');
         $app['config']->set('keycloak.client_secret', 'secret');

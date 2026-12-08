@@ -250,6 +250,11 @@ Scope strategy in Keycloak:
 | `organization:*` | all memberships | switchers and APIs that accept `X-Organization` |
 | `organization:acme` | `acme` only (membership checked by Keycloak) | deep links / switching into a tenant not in the current token |
 
+When a user requests `organization:<alias>` for an organization they are not a member of,
+Keycloak (26.4) asks them to sign in again and issues a token with **no** `organization`
+claim. Access is never granted, but the user temporarily has no active organization
+until they switch to one they belong to.
+
 ## 5. Security properties
 
 | Threat | Mitigation |

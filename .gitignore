@@ -4,3 +4,5 @@
 .phpunit.result.cache
 .idea
 .DS_Store
+/workbench/storage
+/workbench/database/*.sqlite

@@ -92,8 +92,22 @@ php artisan keycloak:check
 `keycloak:check` verifies the connection and prints the exact redirect, post-logout and
 back-channel URLs to enter in the Keycloak client.
 
+## Try it in five minutes
+
+The repository includes a demo app and a Keycloak 26 realm with test users and
+organizations:
+
+```bash
+git clone https://github.com/nicodeboer/laravel-keycloak.git && cd laravel-keycloak
+composer install
+docker compose up -d && composer demo:setup && composer serve
+```
+
+Open <http://localhost:8000> and log in as `alice` / `alice`. See [docs/demo.md](docs/demo.md).
+
 ## Documentation
 
+- [Demo app](docs/demo.md)
 - [Architecture](docs/architecture.md) — components, flows and security model
 - [Installation & Keycloak setup](docs/installation.md)
 - [Configuration reference](docs/configuration.md)

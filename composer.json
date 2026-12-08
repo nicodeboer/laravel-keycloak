@@ -43,7 +43,9 @@
     },
     "autoload-dev": {
         "psr-4": {
-            "NicoDeBoer\\Keycloak\\Tests\\": "tests/"
+            "NicoDeBoer\\Keycloak\\Tests\\": "tests/",
+            "Workbench\\App\\": "workbench/app/",
+            "Workbench\\Database\\": "workbench/database/"
         }
     },
     "extra": {
@@ -57,11 +59,24 @@
         }
     },
     "scripts": {
-        "test": "phpunit"
+        "test": "phpunit",
+        "build": "@php vendor/bin/testbench workbench:build --ansi",
+        "serve": [
+            "Composer\\Config::disableProcessTimeout",
+            "@build",
+            "@php vendor/bin/testbench serve --host=0.0.0.0 --port=8000 --ansi"
+        ],
+        "demo:setup": "@php vendor/bin/testbench demo:setup-keycloak --ansi",
+        "demo:check": "@php vendor/bin/testbench keycloak:check --admin --ansi"
     },
     "config": {
         "sort-packages": true
     },
     "minimum-stability": "stable",
-    "prefer-stable": true
+    "prefer-stable": true,
+    "scripts-descriptions": {
+        "serve": "Run the demo app on http://localhost:8000",
+        "demo:setup": "Create demo organizations in the local Keycloak",
+        "demo:check": "Check the demo app against the local Keycloak"
+    }
 }

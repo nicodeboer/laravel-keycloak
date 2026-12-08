@@ -39,7 +39,7 @@ final class WebLoginTest extends TestCase
         $this->assertSame($pending['nonce'], $q['nonce']);
         $this->assertSame(Pkce::challengeFor($pending['verifier']), $q['code_challenge']);
         $this->assertSame('entra', $q['kc_idp_hint']);
-        $this->assertSame('http://localhost/auth/keycloak/callback', $q['redirect_uri']);
+        $this->assertSame(route('keycloak.callback'), $q['redirect_uri']);
         $this->assertSame('/dashboard', $pending['intended']);
     }
 
