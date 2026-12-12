@@ -7,3 +7,4 @@
 | [0003](0003-backchannel-logout-via-cache.md) | Back-channel logout via cache revocations | Accepted |
 | [0004](0004-token-is-authority-for-tenancy.md) | The token is the authority for tenancy | Accepted |
 | [0005](0005-tokens-in-server-side-session.md) | Tokens in the server-side session | Accepted |
+| [0006](0006-verified-security-findings.md) | Security findings must be proven by a failing test | Accepted |
