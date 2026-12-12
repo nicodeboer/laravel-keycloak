@@ -6,3 +6,4 @@
 .DS_Store
 /workbench/storage
 /workbench/database/*.sqlite
+/.security-input

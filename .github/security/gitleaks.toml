@@ -1,0 +1,12 @@
+# gitleaks config: default rules plus an allowlist for the demo app's
+# intentionally public dummy secrets. Keep this list short and explicit.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Demo realm and test fixtures with public dummy credentials"
+paths = [
+    '''^docker/keycloak/demo-realm\.json$''',
+    '''^testbench\.yaml$''',
+    '''^phpunit\.xml\.dist$''',
+]

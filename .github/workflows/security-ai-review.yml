@@ -1,0 +1,39 @@
+# Phase 2a: AI security review of every pull request.
+# Only for branches in this repository: the action is not hardened against
+# prompt injection, so pull requests from forks are never reviewed with it.
+# See docs/security-pipeline.md.
+name: security-ai-review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-ai-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    name: Claude security review
+    if: github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 2
+      - uses: anthropics/claude-code-security-review@main
+        with:
+          claude-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
+          claude-model: claude-sonnet-5-5
+          comment-pr: true
+          exclude-directories: vendor,workbench,docker,docs
+          custom-security-scan-instructions: .github/security/scan-instructions.txt
+          false-positive-filtering-instructions: .github/security/false-positive-filtering.txt

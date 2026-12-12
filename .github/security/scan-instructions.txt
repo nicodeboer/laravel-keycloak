@@ -1,0 +1,34 @@
+**Package context (nicodeboer/laravel-keycloak):**
+This is a Laravel package that integrates Keycloak. Applications install it to
+log users in (OIDC authorization code flow with PKCE), to protect APIs (offline
+JWT validation against the realm's JWKS), to select a tenant from Keycloak
+Organizations, and to call the Keycloak Admin API with a service account.
+A bug here becomes an authentication or authorization bug in every app that
+uses the package.
+
+**OIDC / OAuth2 login flow:**
+- state, nonce or PKCE verifier not bound to the session, reusable, or compared in a way that can be bypassed
+- open redirects via redirect/intended parameters, including control characters, encoded slashes and backslashes
+- authorization code or tokens leaking into logs, URLs, exceptions or flash data
+- missing or weak checks on the callback (error responses, missing code, replayed state)
+- logout that leaves a usable session or refresh token behind
+
+**JWT validation:**
+- algorithm confusion (alg=none, HS256 with the public key, kid pointing to an unexpected key)
+- missing or wrong checks on iss, aud/azp, exp/nbf/iat, typ
+- JWKS cache poisoning or refetch loops an attacker can trigger with unknown kid values
+- trusting claims from an unverified token (UnverifiedJwt must never authorize anything)
+
+**Authorization and tenancy:**
+- role or scope checks that can be satisfied by a claim from the wrong client or realm
+- organization selection (header, route parameter, session) that lets a user act in an organization they are not a member of
+- token exchange or service-to-service flows that widen the audience or scopes
+
+**Backchannel logout and session revocation:**
+- logout tokens accepted without signature, events claim or sid/sub checks
+- revocations that can be skipped through cache keys or races
+
+**Keycloak Admin API client:**
+- values from requests or Keycloak responses that end up unencoded in Admin API paths or query strings
+- service-account tokens leaking through exceptions or logs
+- methods that let an application user change roles, groups or organizations of other users without an explicit check by the application
