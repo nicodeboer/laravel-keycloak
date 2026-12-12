@@ -1,0 +1,17 @@
+HARD EXCLUSIONS - Automatically exclude findings matching these patterns:
+1. Anything under workbench/, docker/ or docs/: that is a local demo app with public dummy credentials, never deployed
+2. Test files under tests/ (including tests/Security/, which holds proof-of-concept and regression tests)
+3. Missing rate limiting and generic denial of service: the host application is responsible for those
+4. Missing security headers: the host application sets them
+5. Psalm baseline entries (psalm-baseline.xml): those are type issues, not security issues
+
+SIGNAL QUALITY CRITERIA - For remaining findings, assess:
+1. Can a user of an application that uses this package, or an unauthenticated visitor, trigger it?
+2. Does it bypass authentication, authorization, tenant isolation or token validation, or leak tokens or secrets?
+3. Is there a concrete input that reaches the vulnerable code through a public method, route or middleware of the package?
+
+PRECEDENTS -
+1. LoginController::safeRedirect() is verified against open redirects by tests/Security/OpenRedirectTest.php; Laravel's redirect() makes relative paths absolute on the app's own host
+2. Admin API paths are built from rawurlencode()-ed segments; the host and realm prefix come from config, not from input
+3. Keycloak itself (its responses and JWKS) is trusted only after signature and issuer checks; data from the Admin API is treated as untrusted when it ends up in URLs
+4. Configuration values (config/keycloak.php, env) are set by the application developer and are trusted

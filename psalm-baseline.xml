@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<files psalm-version="7.37.0@20400b2bfdfab20a164faa9c6d1a513786d530b9">
+  <file src="src/Auth/KeycloakGuard.php">
+    <MoreSpecificImplementedParamType>
+      <code><![CDATA[$credentials]]></code>
+    </MoreSpecificImplementedParamType>
+  </file>
+  <file src="src/Concerns/HasKeycloakIdentity.php">
+    <TypeDoesNotContainType>
+      <code><![CDATA[config('keycloak.authorization.default_client')]]></code>
+    </TypeDoesNotContainType>
+  </file>
+  <file src="src/Console/CheckCommand.php">
+    <TypeDoesNotContainType>
+      <code><![CDATA[config('keycloak.client_secret')]]></code>
+    </TypeDoesNotContainType>
+  </file>
+  <file src="src/Http/Controllers/CallbackController.php">
+    <InvalidReturnStatement>
+      <code><![CDATA[redirect($pending['intended'])]]></code>
+    </InvalidReturnStatement>
+    <UndefinedInterfaceMethod>
+      <code><![CDATA[login]]></code>
+    </UndefinedInterfaceMethod>
+  </file>
+  <file src="src/Http/Controllers/LoginController.php">
+    <InvalidArgument>
+      <code><![CDATA[[
+                'kc_idp_hint' => is_string($request->query('idp')) ? $request->query('idp') : $config['idp_hint'],
+                'prompt' => in_array($request->query('prompt'), ['login', 'none', 'consent'], true) ? $request->query('prompt') : null,
+                'login_hint' => is_string($request->query('login_hint')) ? $request->query('login_hint') : null,
+                'ui_locales' => app()->getLocale(),
+            ]]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Http/Controllers/LogoutController.php">
+    <InvalidArgument>
+      <code><![CDATA[$user]]></code>
+    </InvalidArgument>
+    <UndefinedInterfaceMethod>
+      <code><![CDATA[logout]]></code>
+    </UndefinedInterfaceMethod>
+  </file>
+  <file src="src/Http/Middleware/EnsureKeycloakSession.php">
+    <InvalidArgument>
+      <code><![CDATA[$user]]></code>
+    </InvalidArgument>
+    <UndefinedInterfaceMethod>
+      <code><![CDATA[logout]]></code>
+    </UndefinedInterfaceMethod>
+  </file>
+  <file src="src/Http/Middleware/RequireRole.php">
+    <InvalidArgument>
+      <code><![CDATA[explode(':', $role, 2)]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/KeycloakServiceProvider.php">
+    <InvalidArgument>
+      <code><![CDATA[explode(':', $value, 2)]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Support/HttpClient.php">
+    <InvalidReturnStatement>
+      <code><![CDATA[$this->container->make(Factory::class)
+            ->timeout($this->options['timeout'] ?? 10)
+            ->withOptions(['verify' => $this->options['verify'] ?? true])
+            ->acceptJson()]]></code>
+    </InvalidReturnStatement>
+    <InvalidReturnType>
+      <code><![CDATA[PendingRequest]]></code>
+    </InvalidReturnType>
+  </file>
+  <file src="src/Users/EloquentUserProvisioner.php">
+    <InvalidArgument>
+      <code><![CDATA[$user]]></code>
+    </InvalidArgument>
+    <InvalidReturnStatement>
+      <code><![CDATA[$user]]></code>
+    </InvalidReturnStatement>
+    <InvalidReturnType>
+      <code><![CDATA[?Authenticatable]]></code>
+    </InvalidReturnType>
+  </file>
+  <file src="src/Users/KeycloakUser.php">
+    <InvalidNullableReturnType>
+      <code><![CDATA[?string]]></code>
+    </InvalidNullableReturnType>
+    <NullableReturnStatement>
+      <code><![CDATA[null]]></code>
+    </NullableReturnStatement>
+  </file>
+</files>

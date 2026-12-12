@@ -6,10 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Security
+- Admin API client: client UUIDs from Keycloak responses are now encoded as a single path segment (Psalm TaintedSSRF, CWE-918, low severity)
+
 ### Documentation
 - Admin API on Keycloak 26.8.2+: service-account clients need the `kc-admin-api` client scope
 
 ### Added
+- Security pipeline: Psalm taint analysis, dependency, secret and Semgrep scans, AI review of pull requests and a weekly deep scan whose fixes must pass a PoC gate (docs/security-pipeline.md)
 - Demo app (Workbench) with Docker Keycloak 26 realm, test users and organizations; verified end-to-end against Keycloak 26.4
 
 ## [0.1.0] - 2026-12-07

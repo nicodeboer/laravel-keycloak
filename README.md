@@ -119,6 +119,7 @@ Open <http://localhost:8000> and log in as `alice` / `alice`. See [docs/demo.md]
   - [Service-to-service & token exchange](docs/examples/05-service-to-service.md)
   - [Admin API: onboarding & invitations](docs/examples/06-admin-api.md)
   - [Testing your application](docs/examples/07-testing.md)
+- [Security pipeline](docs/security-pipeline.md) — automated scans and verified fixes
 - [Architecture Decision Records](docs/adr/)
 
 ## Testing
@@ -130,6 +131,8 @@ composer test
 The suite covers token validation (including algorithm-confusion and tampering
 attacks), the complete login/refresh/logout lifecycle, back-channel logout,
 tenancy and the Admin API client.
+`tests/Security/` holds proof-of-concept tests for fixed vulnerabilities and
+verified false positives (see [docs/security-pipeline.md](docs/security-pipeline.md)).
 
 ## Security
 
