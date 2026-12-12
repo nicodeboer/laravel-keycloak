@@ -64,14 +64,14 @@ draft_advisory() { # <summary> <severity> <cwe> <description-file>
 count="$(jq '.findings | length' "$findings")"
 for i in $(seq 0 $((count - 1))); do
     f="$(jq ".findings[$i]" "$findings")"
-    title="$(jq -r '.title' <<<"$f" | tr '\n|' '  ')"
+    title="$(jq -r '.title | gsub("[\\n|]"; " ")' <<<"$f")"
     severity="$(jq -r '.severity' <<<"$f")"
     status="$(jq -r '.status' <<<"$f")"
     branch="$(jq -r '.branch // ""' <<<"$f")"
 
     if [[ "$status" != verified ]]; then
         bump "$status"
-        row "$status" "$severity" "$title" "$(jq -r '.summary' <<<"$f" | tr '\n|' '  ')"
+        row "$status" "$severity" "$title" "$(jq -r '.summary | gsub("[\\n|]"; " ")' <<<"$f")"
         continue
     fi
 
