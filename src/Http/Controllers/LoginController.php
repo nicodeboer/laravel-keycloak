@@ -63,7 +63,13 @@ final class LoginController
         ));
     }
 
-    /** Only same-site relative paths are accepted, preventing open redirects. */
+    /**
+     * Only same-site relative paths are accepted, preventing open redirects.
+     *
+     * Verified by tests/Security/OpenRedirectTest.php.
+     *
+     * @psalm-taint-escape redirect
+     */
     public static function safeRedirect(mixed $url): ?string
     {
         if (! is_string($url) || $url === '' || ! str_starts_with($url, '/') || str_starts_with($url, '//') || str_contains($url, '\\')) {
