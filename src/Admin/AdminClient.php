@@ -156,7 +156,7 @@ class AdminClient
      */
     public function userClientRoles(string $userId, string $clientId): array
     {
-        return array_column($this->get('/users/'.rawurlencode($userId).'/role-mappings/clients/'.$this->clientUuid($clientId)) ?? [], 'name');
+        return array_column($this->get('/users/'.rawurlencode($userId).'/role-mappings/clients/'.self::segment($this->clientUuid($clientId))) ?? [], 'name');
     }
 
     /**
@@ -165,7 +165,7 @@ class AdminClient
     public function assignClientRoles(string $userId, string $clientId, array $roles): void
     {
         $uuid = $this->clientUuid($clientId);
-        $this->send('POST', '/users/'.rawurlencode($userId).'/role-mappings/clients/'.$uuid, $this->clientRoleRepresentations($uuid, $roles));
+        $this->send('POST', '/users/'.rawurlencode($userId).'/role-mappings/clients/'.self::segment($uuid), $this->clientRoleRepresentations($uuid, $roles));
     }
 
     /**
@@ -174,7 +174,7 @@ class AdminClient
     public function removeClientRoles(string $userId, string $clientId, array $roles): void
     {
         $uuid = $this->clientUuid($clientId);
-        $this->send('DELETE', '/users/'.rawurlencode($userId).'/role-mappings/clients/'.$uuid, $this->clientRoleRepresentations($uuid, $roles));
+        $this->send('DELETE', '/users/'.rawurlencode($userId).'/role-mappings/clients/'.self::segment($uuid), $this->clientRoleRepresentations($uuid, $roles));
     }
 
     /** Resolve a clientId (e.g. "my-app") to Keycloak's internal client UUID. */
@@ -396,6 +396,18 @@ class AdminClient
         return $request->withBody(json_encode($body, JSON_THROW_ON_ERROR), 'application/json')->send($method, $url);
     }
 
+    /**
+     * Encode a value from a Keycloak response as one path segment. The host and
+     * realm prefix are fixed by config, so an encoded segment cannot redirect
+     * the request (see tests/Security/AdminClientPathInjectionTest.php).
+     *
+     * @psalm-taint-escape ssrf
+     */
+    private static function segment(string $value): string
+    {
+        return rawurlencode($value);
+    }
+
     private function authorized(bool $fresh): PendingRequest
     {
         return $this->http->request()->withToken($this->serviceAccount->clientCredentialsToken(fresh: $fresh));
@@ -423,6 +435,6 @@ class AdminClient
      */
     private function clientRoleRepresentations(string $clientUuid, array $roles): array
     {
-        return array_map(fn (string $role) => $this->get('/clients/'.$clientUuid.'/roles/'.rawurlencode($role)), $roles);
+        return array_map(fn (string $role) => $this->get('/clients/'.self::segment($clientUuid).'/roles/'.rawurlencode($role)), $roles);
     }
 }
