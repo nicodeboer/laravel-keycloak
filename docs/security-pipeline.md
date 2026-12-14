@@ -111,6 +111,10 @@ Repository secrets:
 | `SECURITY_BUNDLE_KEY` | encrypting the agent's branches between jobs; any long random string (`openssl rand -base64 48`) |
 | `SECURITY_ADVISORY_TOKEN` | public repositories only: a fine-grained token for this repository with *Repository security advisories: read and write* |
 
+The deep scan checks the first two before it starts. If one is missing, a
+scheduled run is skipped with a warning (the run stays green), and a manual run
+fails, naming the missing secrets.
+
 Settings: enable code scanning uploads (free for public repositories) and
 private vulnerability reporting.
 
