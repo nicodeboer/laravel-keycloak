@@ -6,6 +6,7 @@ namespace NicoDeBoer\Keycloak\Admin;
 
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
+use InvalidArgumentException;
 use NicoDeBoer\Keycloak\Exceptions\AdminApiException;
 use NicoDeBoer\Keycloak\OAuth\OidcClient;
 use NicoDeBoer\Keycloak\Support\HttpClient;
@@ -46,7 +47,7 @@ class AdminClient
      */
     public function user(string $id): ?array
     {
-        return $this->get('/users/'.rawurlencode($id), allowNotFound: true);
+        return $this->get('/users/'.self::segment($id), allowNotFound: true);
     }
 
     /**
@@ -82,17 +83,17 @@ class AdminClient
      */
     public function updateUser(string $id, array $changes): void
     {
-        $this->send('PUT', '/users/'.rawurlencode($id), $changes);
+        $this->send('PUT', '/users/'.self::segment($id), $changes);
     }
 
     public function deleteUser(string $id): void
     {
-        $this->send('DELETE', '/users/'.rawurlencode($id));
+        $this->send('DELETE', '/users/'.self::segment($id));
     }
 
     public function setPassword(string $id, string $password, bool $temporary = false): void
     {
-        $this->send('PUT', '/users/'.rawurlencode($id).'/reset-password', [
+        $this->send('PUT', '/users/'.self::segment($id).'/reset-password', [
             'type' => 'password',
             'value' => $password,
             'temporary' => $temporary,
@@ -108,13 +109,13 @@ class AdminClient
     {
         $query = array_filter(['lifespan' => $lifespan, 'redirect_uri' => $redirectUri, 'client_id' => $clientId ?? ($redirectUri ? $this->serviceAccount->clientId() : null)]);
 
-        $this->send('PUT', '/users/'.rawurlencode($id).'/execute-actions-email', $actions, $query);
+        $this->send('PUT', '/users/'.self::segment($id).'/execute-actions-email', $actions, $query);
     }
 
     /** End all sessions of a user. */
     public function logoutUser(string $id): void
     {
-        $this->send('POST', '/users/'.rawurlencode($id).'/logout');
+        $this->send('POST', '/users/'.self::segment($id).'/logout');
     }
 
     /**
@@ -122,7 +123,7 @@ class AdminClient
      */
     public function userSessions(string $id): array
     {
-        return $this->get('/users/'.rawurlencode($id).'/sessions') ?? [];
+        return $this->get('/users/'.self::segment($id).'/sessions') ?? [];
     }
 
     // ---------------------------------------------------------------- roles
@@ -132,7 +133,7 @@ class AdminClient
      */
     public function userRealmRoles(string $userId): array
     {
-        return array_column($this->get('/users/'.rawurlencode($userId).'/role-mappings/realm') ?? [], 'name');
+        return array_column($this->get('/users/'.self::segment($userId).'/role-mappings/realm') ?? [], 'name');
     }
 
     /**
@@ -140,7 +141,7 @@ class AdminClient
      */
     public function assignRealmRoles(string $userId, array $roles): void
     {
-        $this->send('POST', '/users/'.rawurlencode($userId).'/role-mappings/realm', $this->realmRoleRepresentations($roles));
+        $this->send('POST', '/users/'.self::segment($userId).'/role-mappings/realm', $this->realmRoleRepresentations($roles));
     }
 
     /**
@@ -148,7 +149,7 @@ class AdminClient
      */
     public function removeRealmRoles(string $userId, array $roles): void
     {
-        $this->send('DELETE', '/users/'.rawurlencode($userId).'/role-mappings/realm', $this->realmRoleRepresentations($roles));
+        $this->send('DELETE', '/users/'.self::segment($userId).'/role-mappings/realm', $this->realmRoleRepresentations($roles));
     }
 
     /**
@@ -156,7 +157,7 @@ class AdminClient
      */
     public function userClientRoles(string $userId, string $clientId): array
     {
-        return array_column($this->get('/users/'.rawurlencode($userId).'/role-mappings/clients/'.self::segment($this->clientUuid($clientId))) ?? [], 'name');
+        return array_column($this->get('/users/'.self::segment($userId).'/role-mappings/clients/'.self::segment($this->clientUuid($clientId))) ?? [], 'name');
     }
 
     /**
@@ -165,7 +166,7 @@ class AdminClient
     public function assignClientRoles(string $userId, string $clientId, array $roles): void
     {
         $uuid = $this->clientUuid($clientId);
-        $this->send('POST', '/users/'.rawurlencode($userId).'/role-mappings/clients/'.self::segment($uuid), $this->clientRoleRepresentations($uuid, $roles));
+        $this->send('POST', '/users/'.self::segment($userId).'/role-mappings/clients/'.self::segment($uuid), $this->clientRoleRepresentations($uuid, $roles));
     }
 
     /**
@@ -174,7 +175,7 @@ class AdminClient
     public function removeClientRoles(string $userId, string $clientId, array $roles): void
     {
         $uuid = $this->clientUuid($clientId);
-        $this->send('DELETE', '/users/'.rawurlencode($userId).'/role-mappings/clients/'.self::segment($uuid), $this->clientRoleRepresentations($uuid, $roles));
+        $this->send('DELETE', '/users/'.self::segment($userId).'/role-mappings/clients/'.self::segment($uuid), $this->clientRoleRepresentations($uuid, $roles));
     }
 
     /** Resolve a clientId (e.g. "my-app") to Keycloak's internal client UUID. */
@@ -191,7 +192,7 @@ class AdminClient
      */
     public function groupByPath(string $path): ?array
     {
-        return $this->get('/group-by-path/'.implode('/', array_map('rawurlencode', explode('/', ltrim($path, '/')))), allowNotFound: true);
+        return $this->get('/group-by-path/'.implode('/', array_map(static fn (string $part): string => self::segment($part), explode('/', trim($path, '/')))), allowNotFound: true);
     }
 
     /**
@@ -199,17 +200,17 @@ class AdminClient
      */
     public function userGroups(string $userId): array
     {
-        return $this->get('/users/'.rawurlencode($userId).'/groups') ?? [];
+        return $this->get('/users/'.self::segment($userId).'/groups') ?? [];
     }
 
     public function addUserToGroup(string $userId, string $groupId): void
     {
-        $this->send('PUT', '/users/'.rawurlencode($userId).'/groups/'.rawurlencode($groupId));
+        $this->send('PUT', '/users/'.self::segment($userId).'/groups/'.self::segment($groupId));
     }
 
     public function removeUserFromGroup(string $userId, string $groupId): void
     {
-        $this->send('DELETE', '/users/'.rawurlencode($userId).'/groups/'.rawurlencode($groupId));
+        $this->send('DELETE', '/users/'.self::segment($userId).'/groups/'.self::segment($groupId));
     }
 
     // -------------------------------------------------------- organizations
@@ -228,7 +229,7 @@ class AdminClient
      */
     public function organization(string $id): ?array
     {
-        return $this->get('/organizations/'.rawurlencode($id), allowNotFound: true);
+        return $this->get('/organizations/'.self::segment($id), allowNotFound: true);
     }
 
     /**
@@ -271,12 +272,12 @@ class AdminClient
     {
         $current = $this->organization($id) ?? throw new AdminApiException("Organization [{$id}] not found.", 404);
 
-        $this->send('PUT', '/organizations/'.rawurlencode($id), [...$current, ...$changes]);
+        $this->send('PUT', '/organizations/'.self::segment($id), [...$current, ...$changes]);
     }
 
     public function deleteOrganization(string $id): void
     {
-        $this->send('DELETE', '/organizations/'.rawurlencode($id));
+        $this->send('DELETE', '/organizations/'.self::segment($id));
     }
 
     /**
@@ -284,7 +285,7 @@ class AdminClient
      */
     public function organizationMembers(string $organizationId, array $query = []): array
     {
-        return $this->get('/organizations/'.rawurlencode($organizationId).'/members', $query) ?? [];
+        return $this->get('/organizations/'.self::segment($organizationId).'/members', $query) ?? [];
     }
 
     /**
@@ -292,24 +293,24 @@ class AdminClient
      */
     public function userOrganizations(string $userId): array
     {
-        return $this->get('/organizations/members/'.rawurlencode($userId).'/organizations') ?? [];
+        return $this->get('/organizations/members/'.self::segment($userId).'/organizations') ?? [];
     }
 
     public function addOrganizationMember(string $organizationId, string $userId): void
     {
         // The endpoint expects the bare user id as JSON string body.
-        $this->send('POST', '/organizations/'.rawurlencode($organizationId).'/members', $userId);
+        $this->send('POST', '/organizations/'.self::segment($organizationId).'/members', $userId);
     }
 
     public function removeOrganizationMember(string $organizationId, string $userId): void
     {
-        $this->send('DELETE', '/organizations/'.rawurlencode($organizationId).'/members/'.rawurlencode($userId));
+        $this->send('DELETE', '/organizations/'.self::segment($organizationId).'/members/'.self::segment($userId));
     }
 
     /** Invite someone (new or existing account) by e-mail; Keycloak sends the invitation. */
     public function inviteToOrganization(string $organizationId, string $email, ?string $firstName = null, ?string $lastName = null): void
     {
-        $this->sendForm('/organizations/'.rawurlencode($organizationId).'/members/invite-user', array_filter([
+        $this->sendForm('/organizations/'.self::segment($organizationId).'/members/invite-user', array_filter([
             'email' => $email,
             'firstName' => $firstName,
             'lastName' => $lastName,
@@ -318,7 +319,7 @@ class AdminClient
 
     public function inviteExistingUserToOrganization(string $organizationId, string $userId): void
     {
-        $this->sendForm('/organizations/'.rawurlencode($organizationId).'/members/invite-existing-user', ['id' => $userId]);
+        $this->sendForm('/organizations/'.self::segment($organizationId).'/members/invite-existing-user', ['id' => $userId]);
     }
 
     // --------------------------------------------------------- raw access
@@ -401,10 +402,19 @@ class AdminClient
      * realm prefix are fixed by config, so an encoded segment cannot redirect
      * the request (see tests/Security/AdminClientPathInjectionTest.php).
      *
+     * Empty, "." and ".." segments are rejected: self::segment() leaves them
+     * as they are and Keycloak resolves dot segments, so an id such as ".."
+     * would turn DELETE /users/{id} into DELETE on the realm itself (see
+     * tests/Security/AdminClientDotSegmentTest.php).
+     *
      * @psalm-taint-escape ssrf
      */
     private static function segment(string $value): string
     {
+        if ($value === '' || $value === '.' || $value === '..') {
+            throw new InvalidArgumentException(sprintf('Invalid Admin API path segment [%s].', $value));
+        }
+
         return rawurlencode($value);
     }
 
@@ -426,7 +436,7 @@ class AdminClient
      */
     private function realmRoleRepresentations(array $roles): array
     {
-        return array_map(fn (string $role) => $this->get('/roles/'.rawurlencode($role)), $roles);
+        return array_map(fn (string $role) => $this->get('/roles/'.self::segment($role)), $roles);
     }
 
     /**
@@ -435,6 +445,6 @@ class AdminClient
      */
     private function clientRoleRepresentations(string $clientUuid, array $roles): array
     {
-        return array_map(fn (string $role) => $this->get('/clients/'.self::segment($clientUuid).'/roles/'.rawurlencode($role)), $roles);
+        return array_map(fn (string $role) => $this->get('/clients/'.self::segment($clientUuid).'/roles/'.self::segment($role)), $roles);
     }
 }
