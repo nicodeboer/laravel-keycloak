@@ -6,6 +6,7 @@ namespace NicoDeBoer\Keycloak;
 
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
@@ -190,6 +191,17 @@ final class KeycloakServiceProvider extends ServiceProvider
             return $user->keycloakToken();
         }
 
-        return $user === null ? null : $this->app->make(KeycloakManager::class)->token();
+        if ($user === null) {
+            return null;
+        }
+
+        // The current token only describes the user it was issued to: never
+        // decide abilities of another user (Gate::forUser()) with it.
+        $token = $this->app->make(KeycloakManager::class)->token();
+        $subject = $user instanceof Model
+            ? $user->getAttribute($this->app['config']['keycloak.users.identifier_column'] ?? 'keycloak_id')
+            : $user->getAuthIdentifier();
+
+        return $token !== null && $subject !== null && (string) $subject === $token->subject() ? $token : null;
     }
 }
