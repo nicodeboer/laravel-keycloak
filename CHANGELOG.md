@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-15
+
 ### Security
 - Admin API client: empty, `.` and `..` path segments are rejected with an `InvalidArgumentException`, so an id taken from request input can no longer redirect a call to another Admin API endpoint (path traversal, CWE-22, high severity). `user()` and `organization()` now throw for such ids instead of returning `null`; `groupByPath('/')` throws as well
 - Gate abilities (`role:`, `client-role:`, `scope:`, `org:`) for a user model without `HasKeycloakIdentity` use the current token only when its subject matches the user's Keycloak identifier, so `Gate::forUser($other)` is no longer decided by the caller's token (CWE-863, medium severity). Apps with a custom user class that is not an Eloquent model must use `HasKeycloakIdentity` or stateless mode for these abilities
