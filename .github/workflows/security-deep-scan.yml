@@ -112,6 +112,10 @@ jobs:
         uses: anthropics/claude-code-action@v1
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          # Both are the default, pinned because either one would publish the
+          # agent's transcript (summary or log) on a public repository.
+          display_report: 'false'
+          show_full_output: 'false'
           prompt: |
             REPO: ${{ github.repository }}
             Read .github/security/deep-scan-prompt.md and follow it exactly.
@@ -125,14 +129,25 @@ jobs:
       - name: Package branches and findings (encrypted)
         # On a public repository anyone can download artifacts, and these hold
         # unpublished vulnerabilities and their PoCs.
+        # The findings are read from the execution file, never passed through
+        # env or ${{ }}: GitHub prints a step's env and expanded script in the
+        # log, and on a public repository that log is public.
         env:
-          FINDINGS: ${{ steps.agent.outputs.structured_output }}
+          EXECUTION_FILE: ${{ steps.agent.outputs.execution_file }}
           SECURITY_BUNDLE_KEY: ${{ secrets.SECURITY_BUNDLE_KEY }}
         run: |
           out="$RUNNER_TEMP/scan"
           mkdir -p "$out"
-          printf '%s' "${FINDINGS:-}" > "$out/findings.json"
-          [ -s "$out/findings.json" ] || echo '{"findings":[]}' > "$out/findings.json"
+          if [ ! -s "${EXECUTION_FILE:-}" ]; then
+            echo "::error::The agent left no execution file; refusing to report a clean scan."
+            exit 1
+          fi
+          jq -e '[.[] | select(.type == "result")] | last | .structured_output | select(type == "object" and (.findings | type) == "array")' \
+            "$EXECUTION_FILE" > "$out/findings.json" 2>/dev/null || {
+            echo "::error::The agent returned no structured findings; refusing to report a clean scan."
+            exit 1
+          }
+          echo "Findings: $(jq '.findings | length' "$out/findings.json")"
           refs="$(git for-each-ref --format='%(refname)' 'refs/heads/security/')"
           if [ -n "$refs" ]; then
             git bundle create "$out/branches.bundle" $refs
