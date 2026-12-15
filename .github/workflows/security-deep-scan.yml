@@ -1,4 +1,5 @@
-# Phase 2b + 3: weekly deep scan with verified fixes.
+# Phase 2b + 3: weekly deep scan with verified fixes (skipped when nothing
+# changed, full once a month: see .github/security/scan-needed.sh).
 #
 #   agent    Psalm taint analysis and composer audit as input; Claude triages
 #            them, reviews the code, and for every candidate writes a failing
@@ -34,12 +35,19 @@ jobs:
     # step cannot encrypt). A scheduled run then skips with a warning instead
     # of failing red every week; a manual run fails, so it is not mistaken
     # for a clean scan.
-    name: Check secrets
+    #
+    # A scheduled run also skips when nothing the agent reviews changed since
+    # the last completed scan, except once a month (.github/security/scan-needed.sh).
+    name: Check secrets and changes
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
     outputs:
       ready: ${{ steps.check.outputs.ready }}
+      scan: ${{ steps.changes.outputs.scan }}
     steps:
       - name: Required secrets are set
         id: check
@@ -68,10 +76,31 @@ jobs:
           fi
           echo "::warning title=Missing secrets::$msg"
 
+      - uses: actions/checkout@v4
+        if: steps.check.outputs.ready == 'true'
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Anything new to scan
+        id: changes
+        if: steps.check.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          bash .github/security/scan-needed.sh
+          if grep -qx 'scan=false' "$GITHUB_OUTPUT"; then
+            reason="$(sed -n 's/^reason=//p' "$GITHUB_OUTPUT" | tail -1)"
+            echo "::notice title=Deep scan skipped::$reason"
+            { echo "### Security deep scan skipped"; echo; echo "$reason"; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
   agent:
     name: Find, prove and fix
     needs: preflight
-    if: needs.preflight.outputs.ready == 'true'
+    if: needs.preflight.outputs.ready == 'true' && needs.preflight.outputs.scan == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     permissions:

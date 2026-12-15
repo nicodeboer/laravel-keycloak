@@ -6,6 +6,9 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+- Security deep scan: a scheduled run skips the agent when nothing it reviews changed since the last completed scan, with a full scan in the first week of each month; a run started by hand always scans
+
 ## [0.1.1] - 2026-12-15
 
 ### Security

@@ -9,7 +9,7 @@ when a test proves it, and a fix counts only when that test then passes.**
 |---|---|---|---|---|
 | 1. Deterministic scans | `security.yml` | every push and PR, daily | Psalm taint analysis, `composer audit`, gitleaks, Semgrep | yes (except Semgrep) |
 | 2a. AI review | `security-ai-review.yml` | once per PR | Claude reviews the PR diff with this package's threat model | no, comments on the PR |
-| 2b + 3. Deep scan with verified fixes | `security-deep-scan.yml` | weekly, or by hand | Claude triages the SAST output, reviews the code, proves each candidate with a failing test and fixes it; a deterministic gate decides what gets published | n/a |
+| 2b + 3. Deep scan with verified fixes | `security-deep-scan.yml` | weekly when the code changed, monthly in full, or by hand | Claude triages the SAST output, reviews the code, proves each candidate with a failing test and fixes it; a deterministic gate decides what gets published | n/a |
 
 ```
 push / PR ──► Phase 1: Psalm taint · composer audit · gitleaks · Semgrep ──► code scanning
@@ -64,6 +64,16 @@ not hardened against prompt injection. By default it reviews a pull request
 once; set `run-every-commit: true` to review every push.
 
 ## Phase 2b + 3: deep scan with verified fixes
+
+**When it runs.** The schedule is weekly (Monday 02:43 UTC), but a scheduled
+run skips the agent when nothing it reviews (`src/`, `config/`, `routes/`,
+`database/`, `composer.json` and the prompt) changed since the last completed
+scan. In the first week of each month it scans in full anyway, because a rerun
+or a newer model can find what an earlier run missed. A run started by hand
+always scans: do that before a release. New advisories in dependencies do not
+need the deep scan; the daily `composer audit` of phase 1 catches them. The
+decision is made by `.github/security/scan-needed.sh`; when it cannot read the
+earlier runs, it scans.
 
 The agent follows `.github/security/deep-scan-prompt.md`. Per candidate it
 creates a branch `security/<slug>` with:
@@ -137,8 +147,6 @@ were rejected.
 
 ## Known limits
 
-- The deep scan has not run on GitHub yet; the first manual run is the real test
-  of the `claude-code-action` settings (turn budget, structured output).
 - Runners are not network-isolated. The agent's tools are limited instead, and
   tests fake Keycloak with `Http::fake()` and `preventStrayRequests()`.
 - Psalm needs PHP 8.3.16 or newer; the workflows use PHP 8.4.
