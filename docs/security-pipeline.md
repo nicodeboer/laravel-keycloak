@@ -51,8 +51,16 @@ vendor/bin/psalm
 ## Phase 2a: AI review of pull requests
 
 [`anthropics/claude-code-security-review`](https://github.com/anthropics/claude-code-security-review)
-reviews the diff of each pull request and comments on findings. Two files tune
-it to this package:
+reviews the diff of each pull request and comments on findings. The workflow
+runs our fork, [`nicodeboer/claude-code-security-review`](https://github.com/nicodeboer/claude-code-security-review),
+at its `main`: upstream (last changed February 2026) checks API access
+with `claude-3-5-haiku-20241022`, retired on 19 February 2026. That check fails,
+and the action then turns off Claude false-positive filtering without an error.
+The fork checks with the configured `claude-model` instead. Changes to the
+fork go through a pull request on its `main`, because every review here runs
+whatever that branch holds. Move back to upstream, pinned to a commit, once it
+no longer names a retired model. Two
+files tune it to this package:
 
 - `.github/security/scan-instructions.txt`: the threat model (OIDC flow, JWT
   validation, tenancy, backchannel logout, Admin API).
