@@ -8,12 +8,10 @@ when a test proves it, and a fix counts only when that test then passes.**
 | Phase | Workflow | When | What | Blocks |
 |---|---|---|---|---|
 | 1. Deterministic scans | `security.yml` | every push and PR, daily | Psalm taint analysis, `composer audit`, gitleaks, Semgrep | yes (except Semgrep) |
-| 2a. AI review | `security-ai-review.yml` | once per PR | Claude reviews the PR diff with this package's threat model | no, comments on the PR |
-| 2b + 3. Deep scan with verified fixes | `security-deep-scan.yml` | weekly when the code changed, monthly in full, or by hand | Claude triages the SAST output, reviews the code, proves each candidate with a failing test and fixes it; a deterministic gate decides what gets published | n/a |
+| 2 + 3. Deep scan with verified fixes | `security-deep-scan.yml` | weekly when the code changed, monthly in full, or by hand | Claude triages the SAST output, reviews the code, proves each candidate with a failing test and fixes it; a deterministic gate decides what gets published | n/a |
 
 ```
 push / PR ──► Phase 1: Psalm taint · composer audit · gitleaks · Semgrep ──► code scanning
-   PR ──────► Phase 2a: Claude security review ──► PR comments
 
 weekly ─► [agent job, read-only token]                 [publish job, fresh runner]
           Psalm + audit ─► Claude: triage, review ─►   import branches ─► gate ─► publish
@@ -48,30 +46,7 @@ composer require --dev "psalm/plugin-laravel:^4.0"   # do not commit this change
 vendor/bin/psalm
 ```
 
-## Phase 2a: AI review of pull requests
-
-[`anthropics/claude-code-security-review`](https://github.com/anthropics/claude-code-security-review)
-reviews the diff of each pull request and comments on findings. The workflow
-runs our fork, [`nicodeboer/claude-code-security-review`](https://github.com/nicodeboer/claude-code-security-review),
-at its `main`: upstream (last changed February 2026) checks API access
-with `claude-3-5-haiku-20241022`, retired on 19 February 2026. That check fails,
-and the action then turns off Claude false-positive filtering without an error.
-The fork checks with the configured `claude-model` instead. Changes to the
-fork go through a pull request on its `main`, because every review here runs
-whatever that branch holds. Move back to upstream, pinned to a commit, once it
-no longer names a retired model. Two
-files tune it to this package:
-
-- `.github/security/scan-instructions.txt`: the threat model (OIDC flow, JWT
-  validation, tenancy, backchannel logout, Admin API).
-- `.github/security/false-positive-filtering.txt`: what does not count (demo app,
-  tests, host-app concerns) and precedents that were already verified.
-
-It runs only for branches in this repository, never for forks: the action is
-not hardened against prompt injection. By default it reviews a pull request
-once; set `run-every-commit: true` to review every push.
-
-## Phase 2b + 3: deep scan with verified fixes
+## Phase 2 + 3: deep scan with verified fixes
 
 **When it runs.** The schedule is weekly (Monday 02:43 UTC), but a scheduled
 run skips the agent when nothing it reviews (`src/`, `config/`, `routes/`,
@@ -83,8 +58,15 @@ need the deep scan; the daily `composer audit` of phase 1 catches them. The
 decision is made by `.github/security/scan-needed.sh`; when it cannot read the
 earlier runs, it scans.
 
-The agent follows `.github/security/deep-scan-prompt.md`. Per candidate it
-creates a branch `security/<slug>` with:
+The agent follows `.github/security/deep-scan-prompt.md`, with two files that
+tune it to this package:
+
+- `.github/security/scan-instructions.txt`: the threat model (OIDC flow, JWT
+  validation, tenancy, backchannel logout, Admin API).
+- `.github/security/false-positive-filtering.txt`: what does not count (demo app,
+  tests, host-app concerns) and precedents that were already verified.
+
+Per candidate it creates a branch `security/<slug>` with:
 
 1. a test in `tests/Security/` that describes the safe behaviour and **fails on
    an assertion** on the current code (the proof of concept);
@@ -106,7 +88,7 @@ branch only if:
 | The agent grades its own work | The gate is a shell script, run on a separate runner from the base commit. |
 | The agent tampers with the gate, `vendor/` or git hooks | The publish job uses a fresh checkout and fresh dependencies; only the branches cross over, as a git bundle. |
 | The agent pushes or posts something | Its job has a read-only token; `git push`, `gh`, `curl` and web tools are denied. |
-| Prompt injection via repository content | The prompt says repository text is data; PR review skips forks; the gate does not depend on the agent's claims. |
+| Prompt injection via repository content | The prompt says repository text is data; the gate does not depend on the agent's claims. |
 | Disclosure before a fix | On a **public** repository nothing is published: verified fixes become private draft security advisories with the patch; the artifact is encrypted; the job summary shows counts only. |
 
 ### Where results go
@@ -125,7 +107,7 @@ Repository secrets:
 
 | Secret | For |
 |---|---|
-| `ANTHROPIC_API_KEY` | phases 2a and 2b; must allow both the Claude API and Claude Code |
+| `ANTHROPIC_API_KEY` | the deep scan; must allow Claude Code |
 | `SECURITY_BUNDLE_KEY` | encrypting the agent's branches between jobs; any long random string (`openssl rand -base64 48`) |
 | `SECURITY_ADVISORY_TOKEN` | public repositories only: a fine-grained token for this repository with *Repository security advisories: read and write* |
 
