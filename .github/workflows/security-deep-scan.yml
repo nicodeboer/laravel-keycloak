@@ -76,7 +76,7 @@ jobs:
           fi
           echo "::warning title=Missing secrets::$msg"
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: steps.check.outputs.ready == 'true'
         with:
           fetch-depth: 0
@@ -109,7 +109,7 @@ jobs:
     outputs:
       base_ref: ${{ steps.base.outputs.ref }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -199,7 +199,7 @@ jobs:
       pull-requests: write
       issues: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ needs.agent.outputs.base_ref }}
           fetch-depth: 0
