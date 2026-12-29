@@ -6,6 +6,9 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Removed
+- Security pipeline: the AI review of pull requests (`security-ai-review.yml`); the deep scan and the deterministic scans remain
+
 ### Changed
 - Security deep scan: a scheduled run skips the agent when nothing it reviews changed since the last completed scan, with a full scan in the first week of each month; a run started by hand always scans
 
